@@ -9,6 +9,7 @@ Capture the facts that change architecture or acceptance:
 - existing product/design-system ownership or standalone ownership;
 - data ownership, persistence/retention, auth, roles, sensitive data, audit, destructive actions, and migration needs;
 - integrations, secrets, jobs, webhooks, retries, rate limits, deployment, observability, backups, and recovery where relevant;
+- for a production web project with content-hashed assets, whether session replay or heatmaps (Clarity, Hotjar) will watch it, which decides [hashed asset retention](hashed-asset-retention.md);
 - acceptance criteria, non-goals, unresolved decisions, and the smallest architecture that satisfies them.
 
 Use repository evidence before asking. Do not run a generic technology questionnaire or compare frameworks without a decision it would change. Resolve only consequential user-owned product, ownership, data-safety, authorization, recovery, or operational decisions that the repository and environment cannot answer. Choose routine technical details from evidence and proportional risk. For a prototype, record which safeguards are intentionally deferred; for production, resolve data safety, authorization, recovery, and operational ownership before implementation.
