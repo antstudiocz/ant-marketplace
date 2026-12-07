@@ -10,7 +10,7 @@ The body has two layers, identical whichever host or model writes it: short visi
 
 Treat the entire body, including collapsed details, as a stable description of the change. Describe durable behavior, rationale, material user/data/security/platform effects, required operator actions, and concrete functional limitations that affect a decision. Keep transient CI or gate results, job counts, per-check source/test revision accounting, Draft/Ready/merged state, merge or deployment history, and generic current-production-state disclaimers in the provider UI and separate delivery or readiness report. This does not change the evidence required to assess readiness; a specific unresolved product behavior or functional verification limit remains a description concern.
 
-Every PR/MR body has visible level-2 `Summary`, `Rationale`, `Impact/risk`, and `Verification screenshots` sections in that order, followed by the exact `## Release notes` section. Surround the complete release-notes block with standalone Markdown `---` rules, with blank lines around each rule: place one after the screenshot section, before `## Release notes`, and one after its final release-note line, before any following details block. Localized headings are fine for the visible human-facing sections, but the release-note headings below remain exact English for deterministic extraction. New authoring uses the canonical headings `Added`, `Changed`, `Fixed`, and `Internal changes`. Consumers should add canonical-heading support before a producer switches its default, while continuing to read the legacy aliases `New features`, `Improvements`, and `Fixes` for existing content during rollout. Add consumer support for H4 topic headings before using them in release notes; until then, keep bullets directly under their category heading. Consumers must continue to accept those ungrouped category bullets.
+Every PR/MR body has visible level-2 `Summary`, `Rationale`, `Impact/risk`, and `Verification screenshots` sections in that order, followed by the release-notes section (`## Release notes`, or its localized equivalent such as `## Poznámky k vydání` when writing in Czech). Surround the complete release-notes block with standalone Markdown `---` rules, with blank lines around each rule: place one after the screenshot section, before the release-notes heading, and one after its final release-note line, before any following details block. Localized headings match the resolved description language across all visible sections, including release notes. Separate release notes first by audience (`For users` / `Pro uživatele` and `For developers` / `Pro vývojáře`), with `Added` / `Changed` / `Fixed` (`Novinky` / `Vylepšení` / `Opravy`) inside each populated audience.
 
 In `Summary`, `Rationale`, and `Impact/risk`, use flat unordered bullets only: no nesting or umbrella items. Prefer concise plain-language bullets; 20–25 words is a soft upper target, not a quota. Shorter is fine, and material facts take priority. Lead with the reader outcome or key reason; group facts when they share a practical consequence, and avoid semicolon chains. Aim for one to three `Summary` and `Rationale` bullets. Keep `Impact/risk` brief—typically three to five bullets, with no hard cap—by grouping related risks, required actions, and concrete functional evidence gaps around their practical consequence. Prioritize what changed, what decision or action follows, and any material limitation, especially destructive data effects or recovery limits; do not create separate bullets for each diagnostic or qualifier. The visible layer is a selective decision brief; keep the full functional verification method and operator trace in technical details. Move exact variables, counts, commands, identifiers, paths, and full operator steps and completion conditions to technical details unless their precision changes the decision. Visible actions still name the responsible owner or dependency and the next step. Example: `The form saves your draft automatically.`
 
@@ -34,35 +34,51 @@ As part of the lifecycle's existing [independent whole-outcome review](../../imp
 
 ### Release notes section
 
-Write release notes from the final target merge-base-to-`HEAD` snapshot. Refresh them when the scope changes; do not append an implementation diary or preserve notes for removed work. The section has this shape:
+Write release notes in the resolved PR/MR description language from the final target merge-base-to-`HEAD` snapshot. Refresh them when the scope changes; do not append an implementation diary or preserve notes for removed work.
+
+Structure the section by **audience first**, then by change category inside each audience:
 
 ```markdown
 ---
 
 ## Release notes
 
-### Added
-#### Deployment history
-- Adds a timeline that shows deployment status and completion time.
-- Adds filters for deployment environment and outcome.
+### For users
 
-### Changed
-#### Deployment history
-- Preserves the selected filters when a user opens a deployment and returns to the timeline.
+#### Added
+- **Deployment history:** Adds filters for deployment environment and outcome.
 
-### Fixed
-#### Activity feed
-- Shows events that were missing after the page refreshed.
+#### Changed
+- **Deployment history:** Keeps selected filters when returning from a deployment detail.
 
-### Internal changes
-- Moves deployment-event cleanup into a scheduled worker.
+#### Fixed
+- **Activity feed:** Shows events that were missing after refreshing the page.
+
+### For developers
+
+#### Added
+- Adds `/api/ready` to report API and database readiness (returns 503 during outages or maintenance).
+
+#### Changed
+- Moves deployment-event cleanup into a scheduled background job.
 
 ---
 ```
 
-Use only the category headings that have entries. Within a category, use an H4 topic heading to group related notes when it makes them easier to scan; otherwise, put bullets directly under the category. Keep bullets flat and atomic, with each one understandable on its own and retaining any required user action, limitation, availability, or off-by-default flag. Give each topic a concise, meaningful feature or area name and use the same label for that area across categories. Repeat a topic under another category only for distinct changes in that area; do not repeat facts across categories or group unrelated changes together. Do not add empty topics or deeper heading or bullet levels. Classify a new capability as `Added`, a deliberate change to existing behavior, design, or performance as `Changed`, and a documented deviation from expected behavior as `Fixed`. Visual regressions, timeout handling, and similar repairs belong in `Fixed` when they correct expected behavior; do not frame them as improvements. For new notes, classify from the final diff's intent and expected-behavior evidence. When synthesizing existing notes, preserve an explicit source category; require manual review only when the evidence conflicts or remains genuinely ambiguous. Keep entry prose in the selected description language while preserving the exact English headings. `Internal changes` is separate from public delivery and is excluded by public consumers. When the final snapshot has no release impact, use exactly `No release impact.` under `## Release notes`, still surrounded by the same blank-line-separated `---` rules, and omit all category headings. Never infer no impact from a missing, malformed, or ambiguous section; require manual review instead.
+When writing in Czech, use the localized headings matching the exact same structure: `## Poznámky k vydání` → `### Pro uživatele` / `### Pro vývojáře` → `#### Novinky` / `#### Vylepšení` / `#### Opravy`.
 
-Do not put JSON, a custom schema, duplicated machine payload, a level-2 heading, or a details block inside the release-note content. The consumer locates the exact `## Release notes` heading first and ends the section at the next level-2 heading or HTML `<details>` block after it, so place implementation context and detailed verification after the release notes in collapsed blocks such as:
+Audience and style rules:
+
+- **Classify by who is affected, never by code type:**
+  - `For users` (`Pro uživatele`) is strictly for ordinary end users and non-technical colleagues. Include an item only when a regular user sees, uses, notices, or must act on it in the product.
+  - `For developers` (`Pro vývojáře`) owns all engineering, infrastructure, API, and platform-operator changes—even when they are brand-new capabilities (for example health/readiness endpoints, monitoring heartbeats and probes, background queues/workers, superadmin/ops help, environment variables, migrations, CI/CD, and internal APIs).
+  - Omit empty audience sections and empty category headings completely; if an MR affects only developers/operators, omit `For users` (`Pro uživatele`).
+- **Keep both audiences extremely concise and plain-language:** write short, flat, single-sentence bullets so anyone can immediately tell what functionality was added, how it works, or what it fixes. Even under `For developers`, use plain everyday language—avoid long paragraphs, semicolon catalogues, and low-level implementation jargon (internal module/class/function names, ETS tables, or internal file paths). Optionally start a bullet with a short bold area name (e.g. `- **Monthly PNO report:** ...`) instead of adding deeper heading levels.
+- **State real actions and limits only:** retain any actually required user/operator action, availability condition, or off-by-default flag in the bullet; never add filler such as "no user action needed".
+- **Categorize by behavior:** classify a new capability as `Added` (`Novinky`), a deliberate change to existing behavior, design, or performance as `Changed` (`Vylepšení`), and a repair of broken or unintended behavior as `Fixed` (`Opravy`). Visual regressions, timeout handling, and similar repairs belong in `Fixed`, not `Changed`.
+- **Verify audience when synthesizing:** downstream synthesis should treat source categories as input rather than blindly trusting them, moving misclassified operational/developer items out of user-facing sections into `For developers`.
+
+Do not put JSON, a custom schema, duplicated machine payload, a level-2 heading, or a details block inside the release-note content. The consumer locates the release-notes heading first and ends the section at the next level-2 heading or HTML `<details>` block after it, so place implementation context and detailed verification after the release notes in collapsed blocks such as:
 
 ```html
 <details>
