@@ -1,6 +1,6 @@
 # Skills
 
-The plugin exposes seven public entry points. Choose the one that owns the requested outcome.
+The plugin exposes eight public entry points. Choose the one that owns the requested outcome.
 
 ## `implementation-orchestrator`
 
@@ -31,3 +31,7 @@ Use for `(ant)` design direction, asset selection, or brand-fit review across we
 ## `ant-marketplace-release`
 
 Use only for releases of this marketplace. Preview is read-only and assembles the verified versions, complete merged-PR inventory, notes, and a Czech Google Chat Cards v2 preview. On request, one combined card can announce two or more already published releases, each verified separately. GitHub writes follow [merge-request](../plugins/ant/skills/merge-request/SKILL.md) under your authority; a Chat send needs separate authorization for an already approved destination and exact content. See the [ant-marketplace-release skill](../plugins/ant/skills/ant-marketplace-release/SKILL.md).
+
+## `dokploy-deployment`
+
+Use to plan or configure a project-specific Dokploy deployment for Astro, Next.js, Laravel, or Filament. GitLab CI publishes the images, and Dokploy pulls them through the Application Docker provider or Compose. The workflow covers first installs on a verified server, runtime variables, persistence, daily SQL and volume backups, resource limits, and recovery. It reuses the authorized target and setup scope. For access, it supports a saved local API key and a specifically authorized dashboard session. [Deployment workflow](../plugins/ant/skills/dokploy-deployment/references/workflow.md) · [Dokploy authentication](../plugins/ant/skills/dokploy-deployment/references/authentication.md)

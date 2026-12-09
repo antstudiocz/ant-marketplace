@@ -1,0 +1,4 @@
+interface:
+  display_name: "(ant) Dokploy Deployment"
+  short_description: "Plan or configure Dokploy deployments with GitLab images, backups, and limits"
+  default_prompt: "Use $dokploy-deployment to plan or configure a Dokploy deployment for this repository."
