@@ -9,6 +9,8 @@ description: Use when designing or reviewing a website, app, document, deck, vis
 
 Use this skill for `(ant)` brand direction, asset selection, or brand-fit review. For implemented product work, apply these decisions inside the repository's normal implementation and review workflow; do not create a separate frontend workflow.
 
+If the intended purpose is unclear from the brief and context, ask one short question such as “Co má člověk po zhlédnutí pochopit nebo udělat?” in the user's language. When the task is already specific, proceed directly with the requested design, logo, or brand check.
+
 ## Start with the source system
 
 - Inspect the target surface, audience, existing design system, fonts, logo availability, and responsive constraints.

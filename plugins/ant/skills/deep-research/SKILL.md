@@ -9,6 +9,8 @@ metadata:
 
 Investigate a system-wide question and deliver a decision supported by evidence. Keep the investigated system read-only: this skill does not authorize code or configuration changes, provider spend, credential transfer, production experiments, external messages, or other system changes. Save sanitized research artifacts only to temporary or user-designated research locations. Hand off authorized implementation to [`implementation-orchestrator`](../implementation-orchestrator/SKILL.md).
 
+Keep the investigation aligned with the conversation's current objective and open question. Apply [SMART's “Keep the work aligned” guidance](../smart-prioritization/SKILL.md#keep-the-work-aligned) on entry, when resuming, and as the investigation develops, including while delegating and synthesizing findings. Before investing in or dispatching a new line of inquiry, identify a plausible result that could change the decision or a decisive uncertainty it could resolve. If neither exists, leave that line aside and return to the open question. If the user proposes a tangent whose connection is unclear, follow SMART's brief tangent behavior; honor a clear connection or intentional change of goal without repeated alignment questions.
+
 ## Set the boundary
 
 - State the question, decision, scope, exclusions, evidence needed, and a proportionate time/tool budget. Ask when missing intent affects the decision; otherwise narrow claims and mark missing facts unknown rather than assume.

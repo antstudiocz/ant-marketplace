@@ -1,0 +1,11 @@
+interface:
+  display_name: "(ant) SMART prioritizace"
+  short_description: "Vlastní pracovní cíl ve vazbě na firemní cíl a denní priority"
+  default_prompt: "Použij $smart-prioritization. Pomoz mi podle toho, co teď řeším, buď zformulovat můj pracovní SMART cíl a ověřit jeho přínos pro dohodnutý firemní cíl, nebo vybrat, co udělat teď a co může počkat."
+dependencies:
+  tools:
+    - type: mcp
+      value: "antbrain"
+      transport: "streamable_http"
+      url: "https://ant-brain-api.antstudio.app/mcp"
+      description: "Read-only Ant Brain knowledge search for relevant goals, commitments, dependencies, and evidence."

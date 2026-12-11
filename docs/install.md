@@ -17,6 +17,14 @@ claude plugin marketplace add antstudiocz/ant-marketplace --scope user
 claude plugin install ant@ant-marketplace --scope user
 ```
 
+Invoke SMART with `/ant:smart-prioritization` after installing the plugin.
+
+### Standalone SMART for Claude
+
+For local Claude Code, copy the [smart-prioritization folder](../plugins/ant/skills/smart-prioritization) to `~/.claude/skills/smart-prioritization/` and invoke `/smart-prioritization`. SMART works from the conversation alone, without other Ant skills or an Ant Brain connection. [Claude Code skills](https://code.claude.com/docs/en/skills)
+
+For Claude chat with custom skills enabled, upload a skill ZIP rooted at `smart-prioritization/` containing `SKILL.md` and its complete `references/` folder. This includes the project context and personal journal instructions. [Claude custom skill installation](https://support.claude.com/en/articles/12512180-use-skills-in-claude)
+
 ## Codex
 
 The current Codex CLI supports marketplace sources directly:
@@ -47,4 +55,4 @@ Claude Code:
 
 Codex: refresh or upgrade the configured marketplace, then reinstall/enable the plugin and restart the host.
 
-After a fresh session, verify that `implementation-orchestrator`, `deep-research`, `test-design`, `test-maintenance`, `merge-request`, and `brand-design` are exposed. Maintainers use the checks in [`AGENTS.md`](../AGENTS.md). The plugin is instruction-only and needs no runtime, migration, hook, or database setup.
+After a fresh session, verify that `implementation-orchestrator`, `deep-research`, `test-design`, `test-maintenance`, `merge-request`, `brand-design`, `ant-marketplace-release`, and `smart-prioritization` are exposed. Maintainers use the checks in [`AGENTS.md`](../AGENTS.md). The plugin is instruction-only and needs no runtime, migration, hook, or database setup.

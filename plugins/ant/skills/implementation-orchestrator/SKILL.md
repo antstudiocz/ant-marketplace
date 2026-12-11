@@ -1,6 +1,6 @@
 ---
 name: implementation-orchestrator
-description: Use for features, fixes, refactors, migrations, remediation, or new applications that need a reviewed and verified implementation.
+description: Use for features, fixes, refactors, migrations, remediation, or new applications that need reviewed and verified implementation. Keep the work aligned with the current goal, revisit focus when scope changes, and make priority tradeoffs clear.
 ---
 
 # Implementation Orchestrator
@@ -11,7 +11,7 @@ Use this skill for implementation work. For broad, read-only system research, us
 
 ## Workflow
 
-1. Read repository instructions, inspect the current worktree and contracts, and identify the relevant target, existing fixes, and risks. Apply the [shared preflight](references/lifecycle.md#preflight-and-outcome-evidence) and active adapter checks when those facts could change the decision.
+1. On entry, apply [SMART prioritization](../smart-prioritization/SKILL.md) to identify the current conversation objective and last unresolved question before planning. Keep its alignment guidance active during implementation; reapply it at material course or scope changes and on resumption, using the existing plan and its open question. Continue the guidance directly; do not recursively invoke another Implementation Orchestrator. Read repository instructions, inspect the current worktree and contracts, and identify the relevant target, existing fixes, and risks. Apply the [shared preflight](references/lifecycle.md#preflight-and-outcome-evidence) and active adapter checks when those facts could change the decision.
 2. Derive the original user goal, scenarios, observable completion criteria, and proportional outcome evidence using the [shared lifecycle](references/lifecycle.md#preflight-and-outcome-evidence). When automated coverage is proposed or changed, route its design through [test-design](../test-design/SKILL.md) and the shared [test-quality policy](references/test-quality.md). If consequential user-owned intent or authority is not discoverable, ask only for that decision. Resolve routine in-scope technical choices from evidence; do not run a generic questionnaire.
 3. Classify the request, choose continuity (in-place, accepted integrated replacement, or isolated handoff), and establish the root-owned plan at `docs/implementation-plans/YYYY/MM/<slug>/README.md` before tracked edits. Record the selected cadence, evidence, realistic states, risk-needed early evidence/review/probes, deferred routine checks, and any user-selected [review workflow](references/lifecycle.md#selected-review-workflow) in the plan and owner/reviewer inputs. When that workflow includes plan review, complete it before dispatching the implementation it covers. Use [new-application.md](references/new-application.md) only for a new application or major app-like surface.
 4. For Codex, read [codex.md](references/codex.md) and apply its Goal handling and route preflight. For Claude Code, read [claude.md](references/claude.md). The shared lifecycle is in [lifecycle.md](references/lifecycle.md); load its evidence and quality policy for analysis/review and the full lifecycle for tracked orchestration, recovery, or candidate validation.
