@@ -21,9 +21,11 @@ Invoke SMART with `/ant:smart-prioritization` after installing the plugin.
 
 ### Standalone SMART for Claude
 
-For local Claude Code, copy the [smart-prioritization folder](../plugins/ant/skills/smart-prioritization) to `~/.claude/skills/smart-prioritization/` and invoke `/smart-prioritization`. SMART works from the conversation alone, without other Ant skills or an Ant Brain connection. [Claude Code skills](https://code.claude.com/docs/en/skills)
+For local Claude Code, copy the [smart-prioritization folder](../plugins/ant/skills/smart-prioritization) to `~/.claude/skills/smart-prioritization/` and invoke `/smart-prioritization`. The folder contains everything SMART needs to work from the conversation alone. [Claude Code skills](https://code.claude.com/docs/en/skills)
 
 For Claude chat with custom skills enabled, upload a skill ZIP rooted at `smart-prioritization/` containing `SKILL.md` and its complete `references/` folder. This includes the project context and personal journal instructions. [Claude custom skill installation](https://support.claude.com/en/articles/12512180-use-skills-in-claude)
+
+SMART can use the agreed company goal you supply in the conversation. To verify the goal against company records, optionally [connect Ant Brain via MCP](../plugins/ant/skills/smart-prioritization/references/company-evidence.md#missing-evidence-or-connections).
 
 ## Codex
 

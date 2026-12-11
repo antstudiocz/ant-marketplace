@@ -13,6 +13,8 @@ The orchestrator:
 5. dispatches a fresh, isolated integration owner and keeps root coordination-only;
 6. obtains independent opposite-provider overall review, adds focused specialists when the actual risks call for them, refreshes affected checks after changes, and verifies one risk-appropriate final gate.
 
+It applies [SMART’s alignment guidance](../plugins/ant/skills/smart-prioritization/SKILL.md#keep-the-work-aligned) before planning, when work resumes and when the scope or direction changes.
+
 Before implementation or analysis, it derives the goal, scenarios, and observable completion criteria, then selects proportional outcome evidence for the changed surface and risk. The [shared evidence and quality policy](../plugins/ant/skills/implementation-orchestrator/references/lifecycle.md#evidence-and-quality) requires fact-checked claims, realistic-state verification for changed user-visible behavior, and independent whole-outcome review; unknowns and material limitations remain visible. In-scope findings are repaired and reverified under existing authority.
 
 The [independent review policy](../plugins/ant/skills/implementation-orchestrator/references/review.md) records source-author provider provenance and requires a verified overall reviewer from the other provider. It selects specialists from actual diff risks, requires findings to cite evidence and receive confirmed/refuted/unverified dispositions, and refreshes only evidence affected by a candidate change. For changed user flows, it distinguishes a real product flow from response or screenshot proxies, and provider processing from UI-only checks. Review covers concept and architecture as well as functional evidence, and each actionable finding names the affected revision and smallest repair.

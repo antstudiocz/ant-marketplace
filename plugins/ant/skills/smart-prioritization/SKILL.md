@@ -1,6 +1,6 @@
 ---
 name: smart-prioritization
-description: Pomáhá uživateli formulovat ze záměru vlastní pracovní SMART cíl a ujasnit si, jak může přispět k ověřenému firemnímu cíli, i nepřímo. Při volbě každodenních priorit pomáhá rozhodnout, co udělat teď, co počká a jaký dopad bude mít odklad. Pomůže také ujasnit cíl projektu či jednotlivého úkolu, zvládnout přetížení nebo se vrátit k cíli. Výslovnou volbou SMART uživatel dává najevo, že chce průběžně hlídat cíl tohoto chatu. Při navázání na projekt, změně priorit, přijetí nového závazku nebo volbě mezi úkoly zohledňuje otevřené závazky v projektu. Na přání pomůže se zápisem, aktualizací nebo ohlédnutím v soukromém rozhodovacím deníku.
+description: Pomůže stanovit vlastní pracovní SMART cíl ve vazbě na firemní cíl, určit denní priority i při přetížení a ujasnit cíl projektu či úkolu. Na přání hlídá cíl chatu a pomáhá vést rozhodovací deník.
 metadata:
   short-description: Vlastní pracovní SMART cíl ve vazbě na firemní cíl a volba každodenních priorit
 ---

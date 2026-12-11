@@ -53,7 +53,7 @@ In Codex, type `$ant` and choose **(ant) SMART prioritizace** from the skill pic
 
 For example, ask “A colleague needs my feedback to send a proposal, and our team report is due today. What should I do first?” If the order depends on when the proposal must go out, SMART asks about that deadline.
 
-The implementation orchestrator checks the current goal before planning and when scope changes. Deep research checks whether a new line of inquiry could change the decision. Brand design asks what the audience should understand or do when the brief leaves the purpose unclear.
+The implementation orchestrator checks the conversation objective before planning and when scope changes. Deep research checks whether a new line of inquiry could change the decision. Brand design asks what the audience should understand or do when the brief leaves the purpose unclear.
 
 See the [SMART guide](docs/skills.md#smart-prioritization) for project commitments and the optional personal journal, or [install SMART as a standalone Claude skill](docs/install.md#standalone-smart-for-claude).
 
