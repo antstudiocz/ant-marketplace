@@ -1,7 +1,7 @@
 {
   "name": "ant",
   "version": "13.11.0",
-  "description": "Seven (ant) skills for deep research, verified implementation, test design and maintenance, GitHub/GitLab delivery and conflict resolution, brand design, and marketplace release announcements.",
+  "description": "Eight (ant) skills for SMART prioritization, deep research, verified implementation, test design and maintenance, GitHub/GitLab delivery and conflict resolution, brand design, and marketplace release announcements.",
   "author": {
     "name": "(ant)",
     "description": "full-service digital agency"
@@ -15,6 +15,8 @@
     "codex",
     "claude",
     "implementation",
+    "prioritization",
+    "goals",
     "orchestration",
     "brand",
     "design",
@@ -28,7 +30,7 @@
   "interface": {
     "displayName": "(ant)",
     "shortDescription": "Shared (ant) skills for Codex and Claude Code.",
-    "longDescription": "Seven focused skills for evidence-led system research, proportional implementation orchestration, test design and maintenance, PR/MR delivery plus conflict resolution, professional (ant) brand design, and marketplace release announcements.",
+    "longDescription": "Eight focused skills for SMART prioritization, evidence-led system research, proportional implementation orchestration, test design and maintenance, PR/MR delivery plus conflict resolution, professional (ant) brand design, and marketplace release announcements.",
     "developerName": "(ant)",
     "category": "Productivity",
     "capabilities": [
