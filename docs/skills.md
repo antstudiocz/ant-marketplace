@@ -34,4 +34,6 @@ Use only for releases of this marketplace. Preview is read-only and assembles th
 
 ## `dokploy-deployment`
 
-Use to plan or configure a project-specific Dokploy deployment for Astro, Next.js, Laravel, or Filament. GitLab CI publishes the images, and Dokploy pulls them through the Application Docker provider or Compose. The workflow covers first installs on a verified server, runtime variables, persistence, daily SQL and volume backups, resource limits, and recovery. It reuses the authorized target and setup scope. For access, it supports a saved local API key and a specifically authorized dashboard session. [Deployment workflow](../plugins/ant/skills/dokploy-deployment/references/workflow.md) · [Dokploy authentication](../plugins/ant/skills/dokploy-deployment/references/authentication.md)
+Use for first installs, updates and recovery of Astro, Next.js, Laravel or Filament projects. The default is Dokploy Compose in **Stack** mode (Docker Swarm), even for a single site. GitLab CI runners publish images. Dokploy reads the production manifest from Git and pulls the pinned images.
+
+The skill confirms the target server and each setup step, helps prepare runtime variables and covers CPU and RAM limits, daily SQL dumps to R2, persistent storage and isolated restore checks. Existing deployments need an agreed transition before changing modes. See the [deployment workflow](../plugins/ant/skills/dokploy-deployment/references/workflow.md) and [Dokploy authentication](../plugins/ant/skills/dokploy-deployment/references/authentication.md).

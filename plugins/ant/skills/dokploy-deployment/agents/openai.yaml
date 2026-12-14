@@ -1,4 +1,4 @@
 interface:
   display_name: "(ant) Dokploy Deployment"
-  short_description: "Plan or configure Dokploy deployments with GitLab images, backups, and limits"
-  default_prompt: "Use $dokploy-deployment to plan or configure a Dokploy deployment for this repository."
+  short_description: "Plan or configure Dokploy Swarm stacks with GitLab CI and R2"
+  default_prompt: "Use $dokploy-deployment to plan or configure this repository's Dokploy Compose deployment in Stack mode."
