@@ -1,6 +1,6 @@
 ---
 name: dokploy-deployment
-description: Plan, configure, update or verify a Dokploy Compose deployment in Stack mode (Docker Swarm) for Astro, Next.js, Laravel or Filament, with GitLab CI images, R2 backups and per-service resource limits.
+description: Plan, configure, update or verify a Dokploy Compose deployment in Stack mode (Docker Swarm) for Astro, Next.js, Laravel or Filament, with GitLab CI images, per-service environment settings, R2 backups, resource limits and optional Cloudflare image optimization.
 ---
 
 # Dokploy deployment
@@ -16,3 +16,5 @@ Identify each requested deployment unit from its workspace, manifests, lockfiles
 | Laravel / Filament | `laravel/framework` with `artisan` or PHP bootstrap. Panel providers, registered resources or active package integration can identify Filament even without a direct dependency. | [Laravel and Filament](references/laravel-filament.md) |
 
 Read each applicable reference. Map images, roles and dependencies to the units that use them. A CMS supplying build-time content alone adds no runtime to the site deployment. If no framework matches, report that and apply the shared workflow where supported. Preserve verified ports, roles and runtime contracts. Flag conflicts and propose the required adaptation before deploying.
+
+Apply the [environment rules](references/workflow.md#environment-and-validation) before build or deployment. Frontends, including admin and server-side rendering (SSR), accept only verified public configuration. If its audience is uncertain, keep it private and block the affected rollout. For projects using or considering Cloudflare image optimization, read [Cloudflare Image Transformations](references/cloudflare-images.md).
