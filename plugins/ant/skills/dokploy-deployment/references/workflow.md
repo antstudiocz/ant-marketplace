@@ -135,6 +135,8 @@ Route releases from all contributing repositories through one protected, environ
 **Frontend-only releases.** Recommend a release-only pipeline in that same project using the same manual job and Stack lock. Omit CMS test and build jobs from this pipeline while retaining all Stack validation and live CMS checks.
 
 - Verify the exact frontend image digest against the trusted publishing pipeline, source revision and build inputs. Require successful frontend checks and compatibility with the deployed CMS.
+  - If CI cannot fetch artifacts across projects, an authorized operator can verify locally that the pipeline and publishing job succeeded for the exact commit on the protected branch. Check the build inputs and digest against that job's trusted artifacts. Do not widen access or copy personal credentials into CI.
+  - For this option, record only non-sensitive metadata in the protected release repository (ref, commit SHA, pipeline and job IDs, image digest). Under the Stack lock, verify the record matches the approved release and is still current on the protected release branch. Stop if its validity or freshness is uncertain.
 - Under the lock, privately verify that the live manifest, effective environment and image pins match the last verified deployment. Allow only the frontend image pin to differ in the proposed release.
 - Before writing, privately compare every service's fully rendered current and proposed specifications. Only the frontend service's `image` may change. Reject any other difference, including backend environment changes through a shared `env_file` or image changes through a shared `IMAGE_TAG`.
 - Stop before any write on missing evidence or unrelated drift. For CMS or mixed releases, keep the full test and build workflow for the affected units.
@@ -143,7 +145,7 @@ Supply the verified HTTPS panel origin, Compose ID and a dedicated least-privile
 
 1. Read `GET /api/compose.one?composeId=…`. Verify the target and manifest revision against the release. A moving Git branch can select a different definition from the image build. Pin the source when supported or verify the fetched revision and stop on drift.
 2. For environment-driven pins, update only the intended image keys in the complete current environment. Deduplicate those assignments and preserve unrelated values, comments, quoting and line endings. Stop on masked, incomplete, ambiguous or concurrently changed data. Use the verified API contract, for example `POST /api/compose.update` with `{composeId, env}`. For literal pins, require the approved manifest revision containing them.
-3. Read back and verify all pins before `POST /api/compose.deploy` for the same ID. A trigger alone can redeploy stale images. On a timeout or partial write, reconcile saved and running state before retrying. Track the deployment through completion and perform the checks below.
+3. Read back and verify all pins before `POST /api/compose.deploy` for the same ID. A trigger alone can redeploy stale images. On a timeout or partial write, reconcile saved and running state before taking further action. Track the deployment through completion and perform the checks below.
 
 ## Storage, backups and recovery
 
@@ -173,6 +175,8 @@ During an existing outage, explicitly authorized emergency recovery may proceed 
 5. Record sanitized timing, sample counts, failures and the release identifiers for each path. Report the observed interval and sampling limits. A final healthy response cannot erase a transient failure.
 
 ### Release outcome
+
+If verification stops after deployment, resume in read-only mode under the same Stack lock for the exact release. Never rewrite pins or redeploy to repeat a check. Allow bounded retries only for transient failures reading deployment state. Never retry writes, access denials or [continuity probes](#continuity-checks). Report current state separately from continuity. A gap in monitoring still blocks promotion.
 
 Compare the **fetched Git manifest revision**, **configured image references** and **running task digests** independently against the release record. A deployment title or accepted API request proves none of them. Check replica convergence, update status, restarts, actual CPU/RAM limits, variables without values, volume placement and persistence across redeploys. Verify HTTPS routing, liveness, readiness, representative pages and dependency-backed operations, workers, schedules and backup evidence as applicable.
 
