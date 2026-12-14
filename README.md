@@ -49,6 +49,7 @@ The canonical routing, Goal, recursive delegation, review-invalidation, and prov
 - [Skill guide](docs/skills.md)
 - [Orchestrator guide](docs/orchestrator.md)
 - [Installation and updates](docs/install.md)
+- [13.12.0 release notes](docs/releases/13.12.0.md)
 - [13.11.0 release notes](docs/releases/13.11.0.md)
 - [13.10.0 release notes](docs/releases/13.10.0.md)
 - [13.9.4 release notes](docs/releases/13.9.4.md)
