@@ -2,7 +2,15 @@
 
 ## Scope and decisions
 
-Inspect CI, production Compose files, Dockerfiles, entrypoints, environment examples, health checks and release scripts. Map each service to its image, command, port, dependencies, configuration, persistent writes, limits and recovery owner. Group services released together into one stack per environment. Preserve independent release boundaries and existing external dependencies.
+Inspect CI, production Compose files, Dockerfiles, entrypoints, environment examples, health checks and release scripts across the site's repositories. Map each service to its image, command, port, dependencies, configuration, persistent writes, limits and recovery owner.
+
+Apply the [site Stack default](../SKILL.md#dokploy-deployment) to the requested scope. Include only services the site needs. A standalone static site can run with just its web service. Separate repositories or release schedules alone do not require separate Stacks.
+
+Check each dependency's consumers, operator and backup owner before deciding where it belongs.
+
+- For a site-dedicated database running as a separate Dokploy resource (for example PostgreSQL), propose bringing it into the site's Stack through an [approved handoff](#existing-deployments).
+- Keep verified shared dependencies and databases operated by an external provider outside the Stack. If ownership or usage is unclear, keep the current connection and resolve the uncertainty before provisioning anything for that dependency.
+- For other splits, explain the constraint and tradeoffs and get explicit agreement.
 
 Follow [Dokploy authentication](authentication.md) before panel access. Verify the panel, organization, project, environment and destination server. Ask **which server** to use unless already named. Check the selection against `GET /api/server.all` or the authorized dashboard and verify Swarm manager access and eligible nodes. Check the target versions, [Dokploy API schema](https://docs.dokploy.com/docs/api) and primary documentation before relying on version-sensitive fields or capabilities.
 
@@ -17,17 +25,31 @@ Before changes, propose the concrete setup and get a separate **yes/no** for eac
 
 Respect each refusal. Continue independent work and report missing, declined or unverified controls. Keep promotion or public cutover pending until required controls are verified. Setup decisions do not grant separate authority for credential changes, deployment, DNS changes, data migration, destructive recovery or changes to shared systems.
 
-For an existing Application or plain Compose deployment, inspect the live configuration before proposing a transition. Map existing images, secret references, routes, volumes, data owners, schedules and rollback targets. Keep it intact until a migration, data handoff and cutover are authorized. Prevent duplicate writers and scheduled jobs. If Stack is unavailable or the existing mode must be retained, explain the constraint and agree on the exception before changing the deployment model.
+### Existing deployments
+
+Inspect the live configuration before proposing a transition from an existing Application, plain Compose, multiple Stacks or a separate database. Map existing images, secret references, routes, volumes, data owners, schedules and rollback targets. Keep the existing deployment intact until migration, data handoff and cutover are explicitly authorized. If Stack is unavailable or the existing mode must be retained, explain the constraint and agree on the exception before changing the deployment model.
+
+Keep the current database running and authoritative until the approved handoff. Do not provision a duplicate as part of routine Stack setup. Before migration, verify a current backup and [isolated restore](#storage-backups-and-recovery) and agree on write suspension or synchronization and rollback. Before switching clients, verify the transferred data and application connectivity. Prevent duplicate writers and scheduled jobs. Retain the source for recovery until cutover and backups are verified. Decommissioning requires separate authorization.
 
 ## Stack definition
 
-Keep the production definition in the repository (typically `docker-compose.prod.yml`). The Dokploy Git source supplies the manifest. Each service pulls a registry `image:`. Exclude `build:`, checkout-dependent mounts, `profiles`, top-level service `restart`, `depends_on` and nested interpolation. Let Dokploy manage the stack name and omit `COMPOSE_PROJECT_NAME`. Use service DNS and bounded dependency retries so services tolerate arbitrary startup order.
+Choose one authoritative Git repository, ref and manifest path for the Stack (typically `docker-compose.prod.yml`). Configure Dokploy to fetch this definition. Reference each repository's [pinned images](#gitlab-images-and-registry) in the same manifest. Each service pulls a registry `image:`. Exclude `build:`, checkout-dependent mounts, `profiles`, top-level service `restart`, `depends_on` and nested interpolation. Let Dokploy manage the stack name and omit `COMPOSE_PROJECT_NAME`. Use service DNS and bounded dependency retries so services tolerate arbitrary startup order.
 
+- **One-shot tasks.** Keep migrations, seeds and imports outside the continuously reconciled services. Run each authorized task once as a controlled job with a pinned image, scoped access, resource limits and no automatic restart. Verify the result before advancing to dependent services.
 - **Routing.** Map each approved HTTPS domain in Dokploy Domains to the public service's internal port. Route to a gateway when the project uses one. Keep databases, caches and workers internal. Avoid host `ports:` for Traefik routes. For shared Traefik on `dokploy-network`, use `isolatedDeployment: false` and verify the ingress service's overlay attachment and connectivity. Limit network membership to the services that need it.
-- **Health.** Use a liveness check available inside the image, allow for startup time and set `stop_grace_period` for draining. Check dependency readiness separately. A temporary dependency outage should not restart the entire stack.
-- **Rolling services.** For overlap-safe stateless roles with spare capacity, use `deploy.update_config` with `order: start-first`, `parallelism: 1`, a measured monitor interval and `failure_action: rollback`. Define compatible `rollback_config` and `restart_policy`. Verify continuity under load before claiming uninterrupted service.
-- **Exclusive roles.** Use a single replica with `stop-first` updates and rollbacks for single-writer volumes and singleton schedulers. Account for downtime. Constrain local volumes to their data-bearing node or use verified shared storage. A same-named local volume on another node can be empty.
+- **Health.** Use a liveness check available inside the image and allow for startup time. Check dependency readiness separately. A temporary dependency outage should not restart the entire stack.
+- **Rolling services.** For overlap-safe roles with spare capacity, set `order: start-first`, `parallelism: 1` and a measured monitor interval in both `deploy.update_config` and `deploy.rollback_config`. In `deploy.update_config`, use `failure_action: rollback` only with [prior rollback approval and verified compatibility](#release-outcome). Otherwise use `failure_action: pause` with an agreed recovery plan. In `deploy.rollback_config`, use `failure_action: pause`. Define a compatible `restart_policy`.
+- **Exclusive roles.** Use a single replica with `stop-first` updates and rollbacks for single-writer volumes and singleton schedulers. Keep these roles separate from public HTTP. Constrain local volumes to their data-bearing node or use verified shared storage. A same-named local volume on another node can be empty.
 - **Capacity.** Set `deploy.resources.limits.cpus` and `memory` for every service, including proxies, databases, caches and background roles. Set realistic `reservations` for scheduling. For example, a small web service might reserve `"0.10"` CPU and `128M` RAM with limits of `"0.50"` and `512M`. For per-service Dokploy overrides, interpolate keys such as `WEB_CPU_LIMIT`, `WEB_MEMORY_LIMIT`, `WEB_CPU_RESERVATION` and `WEB_MEMORY_RESERVATION` with tested defaults. Size from observed peaks, concurrency, startup and rollout overlap. Budget one-shot jobs and verify equivalent limits for separately managed dependencies with their owners.
+
+### Continuous public HTTP availability
+
+Keep a ready route serving every public HTTP role throughout updates and rollbacks, including gateways, frontends, APIs and CMS administration. If replacing a singleton dependency would interrupt traffic, keep it running and plan its transition separately. Block a planned rollout that cannot maintain service. For an existing outage, follow the [emergency recovery rules](#continuity-checks).
+
+- Verify capacity and placement for old and new tasks together. Confirm both versions can use the same schema, sessions, keys, assets and locks safely. Isolate migrations and singleton work from HTTP startup.
+- Share temporary uploads between replicas and versions as well as durable media. Verify a multi-request upload can start on one task and finish on another after replacement. Use authorized test data in an isolated environment.
+- Gate traffic on each replacement's readiness, including bounded checks of the dependencies needed to serve requests. Verify actual routing through ingress and internal load balancers before retiring old capacity. If rolling updates cannot enforce this order, prepare a parallel ready pool and a controlled traffic switch.
+- Withdraw retiring tasks from routing and allow for propagation before closing listeners. Verify stop signals reach the serving processes and in-flight requests finish within a measured `stop_grace_period`. Exercise long requests under representative load in both directions.
 
 ### Environment and validation
 
@@ -104,13 +126,26 @@ For private images, check `GET /api/registry.all` for an approved registry with 
 
 ## Updates and GitLab releases
 
+Apply the [HTTP requirements](#continuous-public-http-availability) and start [continuity checks](#continuity-checks) before the first release change, including any preparatory migration.
+
 Before any update, retain the previous manifest revision, runtime configuration securely, and actual running digests. Check compatibility of schemas, jobs, shared state and overlapping service versions. Establish a recovery path before data changes.
 
-Use a protected, environment-scoped manual release job after successful publication. Serialize by target (for example GitLab `resource_group`), reject stale releases and avoid blind retries. Supply the verified HTTPS panel origin, Compose ID and a dedicated least-privilege automation token (for example `DOKPLOY_API_URL`, `DOKPLOY_COMPOSE_ID`, `DOKPLOY_API_TOKEN`). Keep personal keys out of CI. Disable tracing, authenticated redirects and raw response logging. Follow [authentication](authentication.md) on access denial.
+Route releases from all contributing repositories through one protected, environment-scoped manual job in a single GitLab project after image publication. Only this job updates the target. Serialize by Stack from the initial read through deployment verification (for example with one GitLab `resource_group` per target). Reject stale releases and avoid blind retries. For an independent service release, retain all other verified image pins.
+
+**Frontend-only releases.** Recommend a release-only pipeline in that same project using the same manual job and Stack lock. Omit CMS test and build jobs from this pipeline while retaining all Stack validation and live CMS checks.
+
+- Verify the exact frontend image digest against the trusted publishing pipeline, source revision and build inputs. Require successful frontend checks and compatibility with the deployed CMS.
+  - If CI cannot fetch artifacts across projects, an authorized operator can verify locally that the pipeline and publishing job succeeded for the exact commit on the protected branch. Check the build inputs and digest against that job's trusted artifacts. Do not widen access or copy personal credentials into CI.
+  - For this option, record only non-sensitive metadata in the protected release repository (ref, commit SHA, pipeline and job IDs, image digest). Under the Stack lock, verify the record matches the approved release and is still current on the protected release branch. Stop if its validity or freshness is uncertain.
+- Under the lock, privately verify that the live manifest, effective environment and image pins match the last verified deployment. Allow only the frontend image pin to differ in the proposed release.
+- Before writing, privately compare every service's fully rendered current and proposed specifications. Only the frontend service's `image` may change. Reject any other difference, including backend environment changes through a shared `env_file` or image changes through a shared `IMAGE_TAG`.
+- Stop before any write on missing evidence or unrelated drift. For CMS or mixed releases, keep the full test and build workflow for the affected units.
+
+Supply the verified HTTPS panel origin, Compose ID and a dedicated least-privilege automation token (for example `DOKPLOY_API_URL`, `DOKPLOY_COMPOSE_ID`, `DOKPLOY_API_TOKEN`). Keep personal keys out of CI. Disable tracing, authenticated redirects and raw response logging. Follow [authentication](authentication.md) on access denial.
 
 1. Read `GET /api/compose.one?composeId=…`. Verify the target and manifest revision against the release. A moving Git branch can select a different definition from the image build. Pin the source when supported or verify the fetched revision and stop on drift.
 2. For environment-driven pins, update only the intended image keys in the complete current environment. Deduplicate those assignments and preserve unrelated values, comments, quoting and line endings. Stop on masked, incomplete, ambiguous or concurrently changed data. Use the verified API contract, for example `POST /api/compose.update` with `{composeId, env}`. For literal pins, require the approved manifest revision containing them.
-3. Read back and verify all pins before `POST /api/compose.deploy` for the same ID. A trigger alone can redeploy stale images. On a timeout or partial write, reconcile saved and running state before retrying. Track the deployment through completion and perform the checks below.
+3. Read back and verify all pins before `POST /api/compose.deploy` for the same ID. A trigger alone can redeploy stale images. On a timeout or partial write, reconcile saved and running state before taking further action. Track the deployment through completion and perform the checks below.
 
 ## Storage, backups and recovery
 
@@ -125,9 +160,29 @@ Inventory **each database**, including in-stack, Dokploy-managed and external da
 
 ## Deployment verification and rollback
 
+### Continuity checks
+
+Before moving production to a new release strategy, require **three successful development releases and one successful development rollback** using that strategy and the checks below. Verify real task replacements and the return to the previous pinned release. Keep production pending if evidence is missing. Each deployment and [rollback](#release-outcome) still requires authority.
+
+For a planned update, establish a healthy baseline through the real HTTPS routes before any target write. If the baseline fails or cannot be verified, preserve the evidence and stop before changing pins, configuration or data. A failed baseline alone never triggers rollback.
+
+During an existing outage, explicitly authorized emergency recovery may proceed without a healthy baseline. Retain the original failures, monitor through restoration and report the interruption. Apply the [rollback compatibility checks](#release-outcome) before reverting a release.
+
+1. Probe each path independently at short, recorded intervals with bounded timeouts and no retries. Continue through every rollout stage, automatic or manual rollback and a stable observation window after convergence.
+2. Verify expected rendered content on a representative page. Authenticate on protected routes with approved, origin-scoped credentials. Check the actual protected content and session continuity. A login page, authentication challenge, cached shell or fallback can conceal an outage. Where the application depends on a CMS or API at runtime, check live data with a dependency-backed read.
+3. Exercise each gateway through to its upstream using a verified non-writing request. Assert the expected application response, such as a specific validation error known to occur upstream before persistence, queueing or notification. Never submit a real inquiry or order.
+4. Fail continuity on **any** timeout, connection loss, unexpected status, redirect, truncated response or missing content, even if the next probe passes. Stop promotion. If the rollout has started, follow [recovery](#release-outcome) and keep measuring. Missing credentials, unsafe probes or monitoring gaps leave continuity unverified and block promotion.
+5. Record sanitized timing, sample counts, failures and the release identifiers for each path. Report the observed interval and sampling limits. A final healthy response cannot erase a transient failure.
+
+### Release outcome
+
+If verification stops after deployment, resume in read-only mode under the same Stack lock for the exact release. Never rewrite pins or redeploy to repeat a check. Allow bounded retries only for transient failures reading deployment state. Never retry writes, access denials or [continuity probes](#continuity-checks). Report current state separately from continuity. A gap in monitoring still blocks promotion.
+
 Compare the **fetched Git manifest revision**, **configured image references** and **running task digests** independently against the release record. A deployment title or accepted API request proves none of them. Check replica convergence, update status, restarts, actual CPU/RAM limits, variables without values, volume placement and persistence across redeploys. Verify HTTPS routing, liveness, readiness, representative pages and dependency-backed operations, workers, schedules and backup evidence as applicable.
 
-On failure, preserve sanitized diagnostics and stop promotion. Swarm may roll back individual services while others remain updated. Inspect every service and reconcile the saved pins. With rollback authority and proven schema, state and queue compatibility, restore the previous compatible manifest, configuration and immutable image set, redeploy and repeat verification. Otherwise stop for an approved recovery plan. Never automatically reverse migrations or restore over live data.
+Require explicit rollback authority and proven schema, state and queue compatibility. For automatic rollback, confirm both before enabling it, including compatibility if only some services revert. Without that approval or evidence, pause on failure and follow the agreed recovery plan.
+
+On rollout failure, preserve sanitized diagnostics and stop promotion. Inspect every service and reconcile the saved pins. Within rollback authority, restore the previous compatible manifest, configuration and immutable image set where needed, redeploy and repeat verification. Never automatically reverse migrations or restore over live data.
 
 ## Primary references
 

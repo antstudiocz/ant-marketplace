@@ -5,7 +5,11 @@ description: Plan, configure, update or verify a Dokploy Compose deployment in S
 
 # Dokploy deployment
 
-Use **Dokploy Compose → Stack** (Docker Swarm) as the standard for a single site and for coordinated multi-service deployments. Follow the [shared workflow](references/workflow.md) for target selection, per-step decisions, first install, releases and recovery. A plan is read-only. Distinguish repository facts, verified platform state, proposals and unresolved prerequisites.
+Recommend **one Dokploy Compose → Stack (Docker Swarm) per site per environment** by default. Include the site's dedicated database and other required long-lived services in that Stack, even when separate repositories build them. Run the required roles as separate services with scoped access, such as frontend, CMS/API, workers, scheduler, cache and database.
+
+Follow the [shared workflow](references/workflow.md) for exceptions, target selection, per-step decisions, first install, releases and recovery. A plan is read-only. Distinguish repository facts, verified platform state, proposals and unresolved prerequisites.
+
+Require [continuous public HTTP availability](references/workflow.md#continuous-public-http-availability) through updates and rollbacks, including the CMS. Apply the [continuity checks](references/workflow.md#continuity-checks) before adopting a new release strategy in production.
 
 Identify each requested deployment unit from its workspace, manifests, lockfiles, build output, Dockerfile, CI context, runtime command or entrypoint. Docker and CI files may still need to be created. A repository name, language mix or root manifest alone cannot establish the framework or the units to deploy.
 
