@@ -47,4 +47,8 @@ Claude Code:
 
 Codex: refresh or upgrade the configured marketplace, then reinstall/enable the plugin and restart the host.
 
-After a fresh session, verify that `implementation-orchestrator`, `deep-research`, `test-design`, `test-maintenance`, `merge-request`, and `brand-design` are exposed. Maintainers use the checks in [`AGENTS.md`](../AGENTS.md). The plugin is instruction-only and needs no runtime, migration, hook, or database setup.
+After a fresh session, verify that `implementation-orchestrator`, `deep-research`, `test-design`, `test-maintenance`, `merge-request`, `brand-design`, `ant-marketplace-release`, and `dokploy-deployment` are exposed. Maintainers use the checks in [`AGENTS.md`](../AGENTS.md). The plugin is instruction-only and needs no runtime, migration, hook, or database setup.
+
+## Optional per-user setup for `dokploy-deployment`
+
+Each team member who uses `dokploy-deployment` with authenticated Dokploy API checks stores their own personal key outside repositories at `~/.config/dokploy/secrets.env` (mode `0600`, or `%USERPROFILE%\.config\dokploy\secrets.env` on Windows) with `DOKPLOY_URL` and `DOKPLOY_API_KEY`. See [Dokploy authentication](../plugins/ant/skills/dokploy-deployment/references/authentication.md) for the exact format and setup steps.

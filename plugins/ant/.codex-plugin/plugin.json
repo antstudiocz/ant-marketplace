@@ -1,7 +1,7 @@
 {
   "name": "ant",
   "version": "13.11.0",
-  "description": "Seven (ant) skills for deep research, verified implementation, test design and maintenance, GitHub/GitLab delivery and conflict resolution, brand design, and marketplace release announcements.",
+  "description": "Eight (ant) skills for deep research, verified implementation, test design and maintenance, GitHub/GitLab delivery and conflict resolution, brand design, marketplace release announcements, and Dokploy deployments.",
   "author": {
     "name": "(ant)",
     "description": "full-service digital agency"
@@ -22,13 +22,15 @@
     "git",
     "conflicts",
     "research",
-    "architecture"
+    "architecture",
+    "dokploy",
+    "deployment"
   ],
   "skills": "./skills/",
   "interface": {
     "displayName": "(ant)",
     "shortDescription": "Shared (ant) skills for Codex and Claude Code.",
-    "longDescription": "Seven focused skills for evidence-led system research, proportional implementation orchestration, test design and maintenance, PR/MR delivery plus conflict resolution, professional (ant) brand design, and marketplace release announcements.",
+    "longDescription": "Eight focused skills for evidence-led system research, proportional implementation orchestration, test design and maintenance, PR/MR delivery plus conflict resolution, professional (ant) brand design, marketplace release announcements, and Dokploy deployments.",
     "developerName": "(ant)",
     "category": "Productivity",
     "capabilities": [
@@ -36,7 +38,7 @@
       "Write"
     ],
     "defaultPrompt": [
-      "Use the relevant (ant) skill for deep research, implementation, test design or maintenance, PR/MR or conflict work, brand design, or marketplace release announcements."
+      "Use the relevant (ant) skill for deep research, implementation, test design or maintenance, PR/MR or conflict work, brand design, marketplace release announcements, or Dokploy deployment."
     ],
     "brandColor": "#5BFFC4"
   }

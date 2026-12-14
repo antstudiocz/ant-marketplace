@@ -12,7 +12,7 @@
   "plugins": [
     {
       "name": "ant",
-      "description": "Seven (ant) skills for deep research, verified implementation, test design and maintenance, GitHub/GitLab delivery and conflict resolution, brand design, and marketplace release announcements.",
+      "description": "Eight (ant) skills for deep research, verified implementation, test design and maintenance, GitHub/GitLab delivery and conflict resolution, brand design, marketplace release announcements, and Dokploy deployments.",
       "source": "./plugins/ant"
     }
   ]
