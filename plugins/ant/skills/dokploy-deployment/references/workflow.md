@@ -31,18 +31,61 @@ Keep the production definition in the repository (typically `docker-compose.prod
 
 ### Environment and validation
 
-Prepare a table from the project's actual configuration with key, purpose, source, consuming service, build/runtime destination, secrecy and safe example or placeholder. Help fill approved public values. Keep application defaults and required-value checks in the application where supported. Reserve Compose overrides for topology and runtime invariants. Avoid duplicating defaults in Dokploy. Never ask users to paste secrets into chat. Keep secrets out of repository files, build arguments, image layers, artifacts, traces and diagnostics. Use secure Dokploy entry for runtime secrets and protected, masked GitLab variables for CI secrets.
+Treat unknown values as private. Prepare a table of keys, purpose, source, allowed roles, build/runtime destination, browser visibility and safe placeholders. Help fill approved public values. Keep application defaults and required-value checks in the application where supported.
 
-Dokploy interpolation inputs do not automatically reach containers. Use explicit `environment` allowlists, especially for frontend services. Only a trusted backend entitled to **every** key may load the generated `.env` through `env_file`. In that case enable **Create Env File** (`createEnvFile: true`), verify the path beside the manifest and check how the installed Stack parser treats quotes, inline comments and special characters. Explicit `environment` values override file entries.
+- **Build.** Rebuild for inputs embedded in assets. Exclude real environment files and credentials from Git, the [Docker build context](https://docs.docker.com/build/concepts/context/), build arguments, image layers and artifacts. Check the effective `.dockerignore` for each build context.
+- **Runtime.** Use secure Dokploy entry and redeploy for settings read by the server. Keep CI, registry and deployment tokens out of application environments and files. Use protected, masked GitLab variables for CI secrets.
+- **Browser.** Allowlist public fields individually. Never serialize the process environment. Keep private values out of client-visible prefixes (such as `NEXT_PUBLIC_*`, `VITE_*` and `PUBLIC_*`), HTML, hydration data, browser responses, bundles and source maps.
+- **Diagnostics.** Never ask for secrets in chat. Keep them out of command arguments, logs, traces and tool output, including errors. Filter inside the process before returning results. Report approved key names and check outcomes only. Never print live environment or configuration dumps or raw API bodies.
 
-Validate the same revision with both parsers using non-secret fixture values. Supply required interpolation variables in the process environment for both commands and provide any referenced fixture files. Stack cannot rely on Compose CLI auto-loading `.env`. Never execute a dotenv file as shell code.
+**Frontend boundary.** Storefronts, admin frontends and SSR processes may receive only explicitly approved public keys **and values** at build time and runtime. Use explicit `environment` entries and never attach an `env_file` to a frontend. Secrets are prohibited even when used only during server rendering and never sent to a browser. A public prefix or an `API_KEY` name proves nothing. Allow a widget key only after verifying that the provider designates this credential as publishable.
+
+Route calls requiring private credentials through a separate backend. If the same process combines frontend rendering with a private API or CMS, flag the conflict and block rollout until the roles are safely separated.
+
+- **`environment`** is the default. Allowlist only the inputs each role needs. Keep private settings confined to authorized backend roles.
+- **`env_file`** imports every key. Prefer a dedicated, securely provisioned role file. Use Dokploy's generated `.env` only for a trusted backend after verifying every key against its allowlist **on each deploy**, including newly added keys. If this cannot be enforced, use explicit keys. For generated files enable **Create Env File** (`createEnvFile: true`) and verify the path beside the manifest. Prefer simple `KEY=value` lines. Stack parsers can retain quotes and inline comments literally.
+- **Precedence.** Explicit `environment` assignments override matching file values, including an explicit empty string. Avoid declaring the same key both ways unless the override is intentional.
+
+| Entry under `environment` | When to use it |
+| --- | --- |
+| `- PORT=8080` | Fixed internal port or role invariant. |
+| `- CF_IMAGE_TRANSFORM` | Optional pass-through from the deployment environment. Check behavior when absent and let the application own its default. |
+| `- LOG_LEVEL=${LOG_LEVEL:-info}` | Deployment default when the input is unset or empty. |
+| `- SITE_URL=${SITE_URL:?SITE_URL required}` | Fail before deployment if the input is unset or empty. |
+
+This example assumes the API passed the whole-file check and every web input was verified public. For local checks, the deployment process can set `PROD_ENV_FILE` to a trusted fixture path. Reject untrusted path overrides.
+
+```yaml
+services:
+  api:
+    image: "${API_IMAGE:?API_IMAGE required}"
+    env_file: ["${PROD_ENV_FILE:-.env}"]
+    environment:
+      - PORT=8080
+      - LOG_LEVEL=${LOG_LEVEL:-info}
+  web:
+    image: "${WEB_IMAGE:?WEB_IMAGE required}"
+    environment:
+      - SITE_URL=${SITE_URL:?SITE_URL required}
+      - CF_IMAGE_TRANSFORM
+      - CF_IMAGE_ORIGIN
+```
+
+[Interpolation](https://docs.docker.com/compose/how-tos/environment-variables/variable-interpolation/) resolves `${…}` before services run. A service's `env_file` does not supply these inputs. Check that Dokploy passes interpolation and bare pass-through keys to the Stack process. For local checks, supply them in the shell environment. Stack cannot rely on Compose CLI auto-loading `.env`. Never execute a dotenv file as shell code.
+
+Validate the same revision in an isolated directory with a clean process environment and synthetic fixture files. Assign a unique dummy marker to each private input.
 
 ```sh
 docker compose -f docker-compose.prod.yml config -q
 docker stack config -c docker-compose.prod.yml > /dev/null
 ```
 
-Check both exit statuses and warnings. Resolve ignored options and missing inputs before deploying. Privately check resolved images, service variables, networks, mounts, health checks and deploy policies. If either parser is unavailable, run it in GitLab CI or report validation pending.
+1. Check both exit statuses and warnings. Resolve ignored options and missing inputs. If a parser is unavailable, run it in GitLab CI or report validation pending. Verify images, mounts, networks, health checks and deploy policies privately.
+2. With fixtures only, inspect both rendered configurations. Verify the fixed port wins, optional inputs work when present and absent, and a missing required key fails both parsers. Compare resolved keys per role against the allowlists. Add an unauthorized key to a fixture file and confirm the scope check rejects it even if both parsers accept it.
+3. Check the effective frontend build and runtime environments, including inherited CI variables, image `ENV`, pass-through keys and platform or entrypoint overrides. Test both an inherited dummy secret and a dummy secret under an approved public key. Reject either before rendering, even if neither appears in browser output.
+4. Check that each marker reaches only its intended role and none appear in generated assets, server-rendered pages, hydration payloads, browser responses or logs, including failure paths. Verify actual keys and values against each role’s allowlist privately before promotion. Block the affected release on leaks or unverified scope.
+
+If a real secret escapes, stop further disclosure. Report the affected keys and destinations privately without values. Coordinate containment, authorized revocation or rotation and cleanup of exposed copies. Fix the route and repeat the checks before resuming.
 
 ## GitLab images and registry
 
