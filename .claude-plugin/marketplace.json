@@ -7,12 +7,12 @@
   },
   "metadata": {
     "description": "(ant) skills for Claude Code and Codex",
-    "version": "13.14.0"
+    "version": "14.0.0"
   },
   "plugins": [
     {
       "name": "ant",
-      "description": "Eight (ant) skills for deep research, verified implementation, test design and maintenance, GitHub/GitLab delivery and conflict resolution, brand design, marketplace release announcements, and Dokploy deployments.",
+      "description": "Seven (ant) skills for deep research, verified implementation, test design and maintenance, GitHub/GitLab delivery and conflict resolution, brand design, and marketplace release announcements.",
       "source": "./plugins/ant"
     }
   ]

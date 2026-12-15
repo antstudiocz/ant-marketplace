@@ -12,7 +12,7 @@ Core requirements:
 
 ## Compose Stack revision
 
-The [skill](../../../../../plugins/ant/skills/dokploy-deployment/SKILL.md) routes to the [shared blueprint](../../../../../plugins/ant/skills/dokploy-deployment/references/workflow.md). This revision covers first installs, subsequent releases and assessment of existing deployments. Switching a live deployment to Stack requires a separate cutover decision.
+The [skill](https://github.com/antstudiocz/ant-marketplace/blob/v13.14.0/plugins/ant/skills/dokploy-deployment/SKILL.md) routes to the [shared blueprint](https://github.com/antstudiocz/ant-marketplace/blob/v13.14.0/plugins/ant/skills/dokploy-deployment/references/workflow.md). This revision covers first installs, subsequent releases and assessment of existing deployments. Switching a live deployment to Stack requires a separate cutover decision.
 
 ### Reference project checks · 2026-12-14
 
