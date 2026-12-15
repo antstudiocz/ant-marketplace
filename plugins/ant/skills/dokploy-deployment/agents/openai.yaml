@@ -1,4 +1,0 @@
-interface:
-  display_name: "(ant) Dokploy Deployment"
-  short_description: "Plan or configure Dokploy Swarm stacks with GitLab CI and R2"
-  default_prompt: "Use $dokploy-deployment to plan or configure this site's Dokploy deployment, starting with one Stack per environment including its dedicated database."

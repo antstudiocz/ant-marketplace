@@ -1,6 +1,6 @@
 # Skills
 
-The plugin exposes eight public entry points. Choose the one that owns the requested outcome.
+The plugin exposes seven public entry points. Choose the one that owns the requested outcome.
 
 ## `implementation-orchestrator`
 
@@ -31,9 +31,3 @@ Use for `(ant)` design direction, asset selection, or brand-fit review across we
 ## `ant-marketplace-release`
 
 Use only for releases of this marketplace. Preview is read-only and assembles the verified versions, complete merged-PR inventory, notes, and a Czech Google Chat Cards v2 preview. On request, one combined card can announce two or more already published releases, each verified separately. GitHub writes follow [merge-request](../plugins/ant/skills/merge-request/SKILL.md) under your authority; a Chat send needs separate authorization for an already approved destination and exact content. See the [ant-marketplace-release skill](../plugins/ant/skills/ant-marketplace-release/SKILL.md).
-
-## `dokploy-deployment`
-
-Use for first installs, updates and recovery of Astro, Next.js, Laravel or Filament projects. The [default](../plugins/ant/skills/dokploy-deployment/SKILL.md) is one Dokploy Compose **Stack** (Docker Swarm) per site per environment, including its dedicated database. Separate repositories can publish images independently through GitLab CI. One release job coordinates updates to the Stack. Dokploy reads one manifest from Git and pulls the pinned images.
-
-The skill confirms the target server and each setup step, helps prepare runtime variables and covers CPU and RAM limits, daily SQL dumps to R2, persistent storage and isolated restore checks. It explains when to use `environment` or `env_file` per service and how to verify optional [Cloudflare image optimization](../plugins/ant/skills/dokploy-deployment/references/cloudflare-images.md). The skill proposes moving a site's dedicated Dokploy database into the Stack, subject to explicit approval and a tested recovery path. Shared and provider-operated databases stay external. See the [deployment workflow](../plugins/ant/skills/dokploy-deployment/references/workflow.md) and [Dokploy authentication](../plugins/ant/skills/dokploy-deployment/references/authentication.md).
